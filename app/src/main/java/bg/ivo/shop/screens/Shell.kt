@@ -157,7 +157,7 @@ fun Shell() {
 }
 
 @Composable
-private fun BottomNav(nav: Nav, role: String?, onScan: () -> Unit) {
+internal fun BottomNav(nav: Nav, role: String?, onScan: () -> Unit) {
     val p = LocalPalette.current
     Box(Modifier.fillMaxWidth()) {
         Row(

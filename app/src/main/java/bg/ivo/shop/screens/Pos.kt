@@ -94,7 +94,7 @@ fun todayLabel(): String {
 }
 
 @Composable
-fun PosScreen(nav: Nav, cart: Cart, onScan: () -> Unit) {
+fun PosScreen(nav: Nav, cart: Cart, onScan: () -> Unit, initialSheet: Boolean = false) {
     val app = LocalApp.current
     val p = LocalPalette.current
     val v = app.version
@@ -104,7 +104,7 @@ fun PosScreen(nav: Nav, cart: Cart, onScan: () -> Unit) {
     val catById = remember(cats) { cats.associateBy { it.str("id") } }
     var cat by remember { mutableStateOf<String?>(null) }
     var q by remember { mutableStateOf("") }
-    var sheet by remember { mutableStateOf(false) }
+    var sheet by remember { mutableStateOf(initialSheet) }
     var done by remember { mutableStateOf<Pair<Double, Double?>?>(null) }
 
     val visibleCats = remember(cats, prods) { cats.filter { c -> prods.any { it.str("category_id") == c.str("id") } } }

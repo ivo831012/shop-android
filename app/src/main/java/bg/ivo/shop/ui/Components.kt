@@ -115,12 +115,13 @@ fun IconBtn(icon: String, onClick: () -> Unit, bg: Color, fg: Color, size: Dp = 
 @Composable
 fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) p.primary else p.surface, label = "chipBg")
+    val fg by androidx.compose.animation.animateColorAsState(if (selected) p.onPrimary else p.ink, label = "chipFg")
+    val bd by androidx.compose.animation.animateColorAsState(if (selected) p.primary else p.line, label = "chipBd")
     Box(
-        modifier.heightIn(min = 38.dp).clip(Pill).background(if (selected) p.primary else p.surface)
-            .then(if (selected) Modifier else Modifier.border(1.dp, p.line, Pill))
-            .pressable(onClick).padding(horizontal = 16.dp, vertical = 9.dp),
+        modifier.pressable(onClick).heightIn(min = 40.dp).clip(Pill).background(bg).border(1.dp, bd, Pill).padding(horizontal = 16.dp, vertical = 9.dp),
         contentAlignment = Alignment.Center,
-    ) { T(text, Type.label, if (selected) p.onPrimary else p.inkMuted, maxLines = 1) }
+    ) { T(text, Type.label, fg, maxLines = 1) }
 }
 
 @Composable

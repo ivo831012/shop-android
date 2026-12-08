@@ -86,7 +86,7 @@ fun ReportsScreen(nav: Nav) {
             IconBtn("chev", { if (date < bg.ivo.shop.data.localDate()) date = shiftDay(date, 1) }, p.onHeader.copy(alpha = 0.16f), p.onHeader, 40.dp)
         }
         if (r == null) return@Column
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).offset(y = (-30).dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f).offset(y = (-30).dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Card {
                 T("Оборот", Type.label, p.inkMuted)
                 T(eur(r.total), Type.display, p.ink)

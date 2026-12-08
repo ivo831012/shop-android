@@ -2,6 +2,7 @@ package bg.ivo.shop.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -72,10 +74,11 @@ val DOC_TYPES = linkedMapOf("delivery" to "Доставка", "writeoff" to "Б�
 val DOC_ICON = mapOf("delivery" to "truck", "writeoff" to "trash", "revision" to "doc")
 
 @Composable
-fun SearchBox(q: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, onScan: (() -> Unit)? = null) {
+fun SearchBox(q: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, flat: Boolean = false, onScan: (() -> Unit)? = null) {
     val p = LocalPalette.current
     Row(
-        modifier.fillMaxWidth().shadow(12.dp, R22, ambientColor = p.shadow, spotColor = p.shadow).clip(R22).background(p.surface)
+        modifier.fillMaxWidth().then(if (flat) Modifier else Modifier.shadow(12.dp, R22, ambientColor = p.shadow, spotColor = p.shadow)).clip(R22).background(p.surface)
+            .then(if (flat) Modifier.border(1.dp, p.line, R22) else Modifier)
             .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -92,12 +95,12 @@ fun SearchBox(q: String, onChange: (String) -> Unit, placeholder: String, modifi
 }
 
 @Composable
-fun StockScreen(nav: Nav) {
+fun StockScreen(nav: Nav, initialTab: String = "stock") {
     val app = LocalApp.current
     val p = LocalPalette.current
     val ctx = LocalContext.current
     val v = app.version
-    var tab by remember { mutableStateOf("stock") }
+    var tab by remember { mutableStateOf(initialTab) }
     var q by remember { mutableStateOf("") }
     var lowOnly by remember { mutableStateOf(false) }
     val goods = remember(v) { app.read { it.products("p.active = 1 AND p.type = 'goods'") } ?: emptyList() }
@@ -107,19 +110,22 @@ fun StockScreen(nav: Nav) {
 
     Column(Modifier.fillMaxSize()) {
         Header("Склад", "${goods.size} стоки · стойност ${eur(value)}")
-        Column(Modifier.padding(horizontal = 16.dp).offset(y = (-30).dp)) {
-            if (tab == "stock") SearchBox(q, { q = it }, "Търси стока или код", onScan = {
-                ctx.scan { code -> app.read { it.byBarcode(code) }?.let { nav.open(Page("moves", it.str("id"))) } ?: ctx.toast("Няма артикул с код $code") }
-            })
-            else Row(Modifier.fillMaxWidth().shadow(12.dp, R22, ambientColor = p.shadow, spotColor = p.shadow).clip(R22).background(p.surface).padding(6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for ((t, label) in DOC_TYPES) Btn(label, { nav.open(Page("doc", "new:$t")) }, Modifier.weight(1f), BtnKind.Soft, icon = DOC_ICON[t], height = 46.dp)
-            }
+        // бързи действия — винаги видими
+        Row(
+            Modifier.padding(horizontal = 16.dp).offset(y = (-30).dp).fillMaxWidth()
+                .shadow(12.dp, R22, ambientColor = p.shadow, spotColor = p.shadow).clip(R22).background(p.surface).padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for ((t, label) in DOC_TYPES) ActionTile(label, DOC_ICON[t] ?: "doc", Modifier.weight(1f)) { nav.open(Page("doc", "new:$t")) }
         }
-        Row(Modifier.offset(y = (-18).dp).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip("Наличности", tab == "stock", { tab = "stock" })
-            Chip("Документи", tab == "docs", { tab = "docs" })
-            if (tab == "stock" && lowCount > 0) Chip("Ниска наличност · $lowCount", lowOnly, { lowOnly = !lowOnly })
+        Column(Modifier.offset(y = (-18).dp).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Segmented(listOf("stock" to "Наличности", "docs" to "Документи"), tab) { tab = it }
+            if (tab == "stock") {
+                SearchBox(q, { q = it }, "Търси стока или код", flat = true, onScan = {
+                    ctx.scan { code -> app.read { it.byBarcode(code) }?.let { nav.open(Page("moves", it.str("id"))) } ?: ctx.toast("Няма артикул с код $code") }
+                })
+                if (lowCount > 0) Row { Chip("Само ниска наличност · $lowCount", lowOnly, { lowOnly = !lowOnly }) }
+            }
         }
         if (tab == "stock") {
             val qq = q.trim().lowercase()
@@ -128,7 +134,7 @@ fun StockScreen(nav: Nav) {
                     (qq.isEmpty() || g.str("name").lowercase().contains(qq) || g.str("barcode") == qq || g.str("code").lowercase() == qq)
             }
             if (list.isEmpty()) Empty("box", "Няма стоки", "Стоките се добавят от Още → Артикули, а наличностите идват с доставките.")
-            else LazyColumn(Modifier.offset(y = (-6).dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else LazyColumn(Modifier.offset(y = (-8).dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(list, key = { _, it -> it.str("id") }) { i, g ->
                     val low = g.d("min_stock") > 0 && g.d("stock") < g.d("min_stock")
                     Rise(i) {
@@ -147,7 +153,7 @@ fun StockScreen(nav: Nav) {
             }
         } else {
             if (docs.isEmpty()) Empty("doc", "Още няма документи", "Започни с доставка — така стоките влизат в склада и се смята средната цена.")
-            else LazyColumn(Modifier.offset(y = (-6).dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else LazyColumn(Modifier.offset(y = (-8).dp), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(docs, key = { _, it -> it.str("id") }) { i, d ->
                     val posted = d.str("status") == "posted"
                     Rise(i) {
@@ -271,7 +277,7 @@ fun DocEditScreen(nav: Nav, arg: String?) {
             Header(if (isNew) "Нова ${DOC_TYPES[type]?.lowercase()}" else "${DOC_TYPES[type]} ${existing?.str("number") ?: ""}",
                 if (posted) "Заприходен — само за преглед" else if (type == "revision") "Въведи преброеното количество" else "Добави стоките и количествата",
                 onBack = { nav.back() })
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 16.dp).offset(y = (-30).dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f).offset(y = (-30).dp).verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (type == "delivery") Card {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Field("Доставчик", partner, { if (!posted) partner = it }, placeholder = "напр. Кафе Импорт ООД")
@@ -339,3 +345,35 @@ fun androidx.compose.foundation.layout.ColumnScope.ProductPicker(where: String, 
     }
 }
 
+
+/** Голяма плочка за действие: иконка в мек квадрат и надпис отдолу. */
+@Composable
+fun ActionTile(label: String, icon: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val p = LocalPalette.current
+    Column(
+        modifier.clip(R18).background(p.surfaceSoft).pressable(onClick, scaleTo = 0.95f).padding(vertical = 12.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(Modifier.size(40.dp).clip(R14).background(p.primarySoft), contentAlignment = Alignment.Center) { Icon(icon, p.onPrimarySoft, 22.dp) }
+        T(label, Type.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight(700)), p.ink, maxLines = 1, align = TextAlign.Center)
+    }
+}
+
+/** Превключвател с плъзгащ се индикатор. */
+@Composable
+fun Segmented(options: List<Pair<String, String>>, value: String, onChange: (String) -> Unit) {
+    val p = LocalPalette.current
+    val idx = options.indexOfFirst { it.first == value }.coerceAtLeast(0)
+    val pos by androidx.compose.animation.core.animateFloatAsState(idx.toFloat(), androidx.compose.animation.core.spring(dampingRatio = 0.75f), label = "seg")
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(48.dp).clip(bg.ivo.shop.ui.Pill).background(p.surfaceSoft).padding(4.dp)) {
+        val w = maxWidth / options.size
+        Box(Modifier.offset(x = w * pos).width(w).fillMaxHeight().shadow(4.dp, bg.ivo.shop.ui.Pill, ambientColor = p.shadow, spotColor = p.shadow).clip(bg.ivo.shop.ui.Pill).background(p.surface))
+        Row(Modifier.fillMaxSize()) {
+            options.forEach { (k, label) ->
+                Box(Modifier.weight(1f).fillMaxHeight().clip(bg.ivo.shop.ui.Pill).pressable({ onChange(k) }, scaleTo = 0.97f), contentAlignment = Alignment.Center) {
+                    T(label, Type.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight(700)), if (k == value) p.ink else p.inkMuted, maxLines = 1)
+                }
+            }
+        }
+    }
+}

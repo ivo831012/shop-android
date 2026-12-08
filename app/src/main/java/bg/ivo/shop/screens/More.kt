@@ -97,7 +97,7 @@ fun MoreScreen(nav: Nav) {
     val company = remember(app.version) { app.read { it.settings()["company_name"] } ?: "" }
     Column(Modifier.fillMaxSize()) {
         Header("Още", company.ifEmpty { "Каса и склад" })
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).offset(y = (-30).dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f).offset(y = (-30).dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Card {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(48.dp).clip(CircleShape).background(p.primary), contentAlignment = Alignment.Center) { T(initials(u?.name ?: "?"), Type.button, p.onPrimary) }
@@ -294,7 +294,7 @@ fun ProductEditScreen(nav: Nav, id: String?) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Header(if (id == null) "Нов артикул" else "Артикул", if (id == null) "Попълни основното — останалото е по желание" else orig?.str("name"), onBack = { nav.back() })
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 16.dp).offset(y = (-30).dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f).offset(y = (-30).dp).verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Card {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Field("Име", name, { name = it }, placeholder = "напр. Капучино")
@@ -463,7 +463,7 @@ fun SettingsScreen(nav: Nav) {
     val isAdmin = app.user?.role == "admin"
     Column(Modifier.fillMaxSize()) {
         Header("Настройки", null, onBack = { nav.back() })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 16.dp).offset(y = (-30).dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f).offset(y = (-30).dp).verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Card {
                 T("Тема на приложението", Type.heading, p.ink)
                 T("Само за този телефон.", Type.caption, p.inkMuted, Modifier.padding(bottom = 10.dp))
@@ -524,7 +524,7 @@ fun LinkDeviceScreen(nav: Nav) {
     var shown by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         Header("Свържи друго устройство", "Без да пишеш ключа", onBack = { nav.back() })
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).offset(y = (-30).dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f).offset(y = (-30).dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Card {
                 T("1. Инсталирай Shop на другия телефон.", Type.body, p.ink)
                 T("2. На екрана за свързване натисни бутона с QR горе вдясно.", Type.body, p.ink)
