@@ -210,7 +210,7 @@ fun ListRow(
 /** Появяване: издигане с 8px и избледняване, едно след друго. */
 @Composable
 fun Rise(index: Int = 0, content: @Composable () -> Unit) {
-    var shown by remember { mutableStateOf(false) }
+    var shown by remember { mutableStateOf(!Motion.on) }
     LaunchedEffect(Unit) { shown = true }
     AnimatedVisibility(shown, enter = fadeIn(tween(260, delayMillis = (index.coerceAtMost(10)) * 40)) + slideInVertically(tween(260, delayMillis = index.coerceAtMost(10) * 40)) { it / 8 }) {
         content()

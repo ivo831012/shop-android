@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package bg.ivo.shop.screens
 
 import android.graphics.Bitmap
@@ -8,6 +10,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -222,9 +225,9 @@ fun ProductsScreen(nav: Nav) {
                 IconBtn("plus", { nav.open(Page("product")) }, p.onHeader.copy(alpha = 0.16f), p.onHeader, 40.dp)
             }
             SearchBox(q, { q = it }, "Търси артикул или баркод", Modifier.padding(horizontal = 16.dp).offset(y = (-30).dp))
-            LazyRow(Modifier.offset(y = (-18).dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { Chip("Всички", type == null, { type = null }) }
-                items(PRODUCT_TYPES.toList()) { (k, label) -> Chip(label, type == k, { type = if (type == k) null else k }) }
+            FlowRow(Modifier.offset(y = (-18).dp).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip("Всички", type == null, { type = null })
+                PRODUCT_TYPES.forEach { (k, label) -> Chip(label, type == k, { type = if (type == k) null else k }) }
             }
             if (list.isEmpty()) Empty("tag", "Няма артикули", "Натисни + горе, за да добавиш първия.")
             else LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -256,7 +259,7 @@ fun ProductEditScreen(nav: Nav, id: String?) {
     var name by remember { mutableStateOf(orig?.str("name") ?: "") }
     var type by remember { mutableStateOf(orig?.str("type") ?: "goods") }
     var cat by remember { mutableStateOf(orig?.s2("category_id")) }
-    var price by remember { mutableStateOf(orig?.let { if (it.d("price") != 0.0) qtyStr(it.d("price")) else "" } ?: "") }
+    var price by remember { mutableStateOf(orig?.let { if (it.d("price") != 0.0) String.format(java.util.Locale.US, "%.2f", it.d("price")).replace('.', ',') else "" } ?: "") }
     var unit by remember { mutableStateOf(orig?.str("unit") ?: "бр.") }
     var barcode by remember { mutableStateOf(orig?.s2("barcode") ?: "") }
     var vat by remember { mutableStateOf(orig?.str("vat_group") ?: "Б") }
@@ -299,7 +302,7 @@ fun ProductEditScreen(nav: Nav, id: String?) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Field("Име", name, { name = it }, placeholder = "напр. Капучино")
                         T("Вид", Type.label, p.inkMuted, Modifier.padding(start = 4.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(PRODUCT_TYPES.toList()) { (k, l) -> Chip(l, type == k, { type = k }) } }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { PRODUCT_TYPES.forEach { (k, l) -> Chip(l, type == k, { type = k }) } }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Field("Продажна цена, €", price, { price = it }, Modifier.weight(1f), keyboard = KeyboardType.Decimal, placeholder = "0,00")
                             Field("Мярка", unit, { unit = it }, Modifier.weight(0.7f))
@@ -312,16 +315,16 @@ fun ProductEditScreen(nav: Nav, id: String?) {
                 Card {
                     T("Категория", Type.heading, p.ink)
                     Spacer(Modifier.height(8.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item { Chip("Без", cat == null && newCat.isBlank(), { cat = null; newCat = "" }) }
-                        items(cats, key = { it.str("id") }) { c -> Chip(c.str("name"), cat == c.str("id") && newCat.isBlank(), { cat = c.str("id"); newCat = "" }) }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Chip("Без", cat == null && newCat.isBlank(), { cat = null; newCat = "" })
+                        cats.forEach { c -> Chip(c.str("name"), cat == c.str("id") && newCat.isBlank(), { cat = c.str("id"); newCat = "" }) }
                     }
                     Spacer(Modifier.height(10.dp))
                     Field(null, newCat, { newCat = it }, placeholder = "или нова категория…")
                 }
                 Card {
                     T("ДДС група", Type.heading, p.ink)
-                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         for ((g, pct) in listOf("А" to "0%", "Б" to "20%", "В" to "20%", "Г" to "9%")) Chip("$g · $pct", vat == g, { vat = g })
                     }
                     if (type == "goods") Field("Минимална наличност (за предупреждение)", min, { min = it }, Modifier.padding(top = 12.dp), keyboard = KeyboardType.Decimal, placeholder = "0")
@@ -422,7 +425,7 @@ fun UsersScreen(nav: Nav) {
             T(if (e == null) "Нов служител" else e.str("name"), Type.title, p.ink, Modifier.padding(top = 12.dp, bottom = 12.dp))
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Field("Име", name, { name = it })
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(ROLES) { r -> Chip(ROLE_NAME[r] ?: r, role == r, { role = r }) } }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { ROLES.forEach { r -> Chip(ROLE_NAME[r] ?: r, role == r, { role = r }) } }
                 Field(if (e == null) "ПИН код (4–8 цифри)" else "Нов ПИН код (по желание)", pin, { if (it.length <= 8 && it.all(Char::isDigit)) pin = it },
                     keyboard = KeyboardType.NumberPassword, password = true)
                 if (err.isNotEmpty()) T(err, Type.label, p.danger)

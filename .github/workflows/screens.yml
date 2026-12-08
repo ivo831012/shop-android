@@ -22,9 +22,13 @@ jobs:
           gradle-version: '8.11.1'
       - name: Fonts
         run: |
-          mkdir -p app/src/main/res/font
-          curl -fsSL -o app/src/main/res/font/onest.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/onest/Onest%5Bwght%5D.ttf"
-          curl -fsSL -o app/src/main/res/font/golos.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/golostext/GolosText%5Bwght%5D.ttf"
+          pip install fonttools >/dev/null
+          mkdir -p /tmp/f app/src/main/res/font
+          curl -fsSL -o /tmp/f/onest.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/onest/Onest%5Bwght%5D.ttf"
+          curl -fsSL -o /tmp/f/golos.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/golostext/GolosText%5Bwght%5D.ttf"
+          for w in 600 700 800; do fonttools varLib.instancer /tmp/f/onest.ttf wght=$w -o app/src/main/res/font/onest_$w.ttf; done
+          for w in 400 500 600 700; do fonttools varLib.instancer /tmp/f/golos.ttf wght=$w -o app/src/main/res/font/golos_$w.ttf; done
+          ls -la app/src/main/res/font
       - name: Screenshots
         run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4

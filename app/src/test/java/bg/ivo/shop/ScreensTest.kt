@@ -67,6 +67,7 @@ class ScreensTest {
 
     @Test
     fun allScreens() {
+        bg.ivo.shop.ui.Motion.on = false
         val app = AppState(ctx)
         for (theme in listOf("original", "mint")) shot("01_connect", theme, app) { ConnectScreen() }
 

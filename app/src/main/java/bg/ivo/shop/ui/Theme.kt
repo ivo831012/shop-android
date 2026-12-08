@@ -88,10 +88,12 @@ val CategoryColors = mapOf(
 
 val LocalPalette = staticCompositionLocalOf { Palettes.original }
 
-private fun vf(res: Int, w: Int) = Font(res, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
+// Статични шрифтове (изрязани от променливите в билда), за да е всяко тегло точно.
+val Display = FontFamily(Font(R.font.onest_600, FontWeight(600)), Font(R.font.onest_700, FontWeight(700)), Font(R.font.onest_800, FontWeight(800)))
+val Body = FontFamily(Font(R.font.golos_400, FontWeight(400)), Font(R.font.golos_500, FontWeight(500)), Font(R.font.golos_600, FontWeight(600)), Font(R.font.golos_700, FontWeight(700)))
 
-val Display = FontFamily(vf(R.font.onest, 500), vf(R.font.onest, 600), vf(R.font.onest, 700), vf(R.font.onest, 800))
-val Body = FontFamily(vf(R.font.golos, 400), vf(R.font.golos, 500), vf(R.font.golos, 600), vf(R.font.golos, 700))
+/** Изключва анимациите на появяване (за снимките на екраните). */
+object Motion { var on = true }
 
 object Type {
     val display = TextStyle(fontFamily = Display, fontWeight = FontWeight(800), fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.3).sp)

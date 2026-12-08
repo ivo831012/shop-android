@@ -109,7 +109,7 @@ fun StockScreen(nav: Nav, initialTab: String = "stock") {
     val value = goods.sumOf { maxOf(it.d("stock"), 0.0) * it.d("cost") }
 
     Column(Modifier.fillMaxSize()) {
-        Header("Склад", "${goods.size} стоки · стойност ${eur(value)}")
+        Header("Склад", "${goods.size} ${if (goods.size == 1) "стока" else "стоки"} · стойност ${eur(value)}")
         // бързи действия — винаги видими
         Row(
             Modifier.padding(horizontal = 16.dp).offset(y = (-30).dp).fillMaxWidth()
@@ -163,7 +163,7 @@ fun StockScreen(nav: Nav, initialTab: String = "stock") {
                             DOC_ICON[d.str("type")], onClick = { nav.open(Page("doc", d.str("id"))) },
                         ) {
                             Column(horizontalAlignment = Alignment.End) {
-                                if (d.str("type") != "revision") T(eur(d.d("total")), Type.button, p.ink)
+                                if (d.str("type") == "delivery") T(eur(d.d("total")), Type.button, p.ink)
                                 T(if (posted) "Заприходен" else "Чернова", Type.caption, if (posted) p.success else p.accent)
                             }
                         }

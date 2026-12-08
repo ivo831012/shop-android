@@ -133,7 +133,7 @@ fun ConnectScreen() {
                 .statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 56.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Logo(64.dp)
+            Box(Modifier.size(72.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(p.onHeader.copy(alpha = 0.9f)).padding(4.dp)) { Logo(64.dp) }
             T("Каса и склад", Type.display, p.onHeader)
             T("Продажби, склад и отчети — на телефона, и без интернет.", Type.body, p.onHeader.copy(alpha = 0.85f))
         }

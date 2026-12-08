@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package bg.ivo.shop.screens
 
 import androidx.compose.animation.AnimatedVisibility
@@ -197,7 +199,7 @@ private fun ProductTile(pr: DbRow, cat: DbRow?, inCart: Double, index: Int, onCl
     val fg = if (p.categoryTint) p.ink else p.onPrimarySoft
     val bump = remember { Animatable(1f) }
     LaunchedEffect(inCart) { if (inCart > 0) { bump.snapTo(0.92f); bump.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium)) } }
-    val appear = remember { Animatable(0f) }
+    val appear = remember { Animatable(if (bg.ivo.shop.ui.Motion.on) 0f else 1f) }
     LaunchedEffect(Unit) { delay((index.coerceAtMost(12) * 25).toLong()); appear.animateTo(1f, tween(260)) }
     Box(
         Modifier.graphicsLayer { alpha = appear.value; translationY = (1f - appear.value) * 24f; scaleX = bump.value; scaleY = bump.value }
@@ -267,9 +269,9 @@ private fun androidx.compose.foundation.layout.ColumnScope.CheckoutSheet(cart: C
                     T(if (change == null) "—" else eur(change), Type.number, if (change != null && change < 0) p.danger else p.success)
                 }
             }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val opts = listOf(total) + listOf(5.0, 10.0, 20.0, 50.0, 100.0).filter { it > total }
-                items(opts.distinct()) { a -> Chip(if (a == total) "Точно" else eur(a), givenNum == a, { given = if (a == total) String.format(Locale.US, "%.2f", a) else qtyStr(a) }) }
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val opts = listOf(total) + listOf(5.0, 10.0, 20.0, 50.0, 100.0).filter { it > total }.take(4)
+                opts.distinct().forEach { a -> Chip(if (a == total) "Точно" else eur(a), givenNum == a, { given = if (a == total) String.format(Locale.US, "%.2f", a) else qtyStr(a) }) }
             }
         }
     }
