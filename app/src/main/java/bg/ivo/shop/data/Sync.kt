@@ -49,7 +49,7 @@ class GitHub(private val owner: String, private val repo: String, private val to
     private fun explain(status: Int, text: String) = when {
         status == 401 -> "Ключът за достъп е невалиден или е изтекъл"
         status == 403 && text.contains("rate limit", true) -> "GitHub временно ограничи заявките. Ще опитаме пак след малко"
-        status == 403 -> "Ключът няма право да пише в хранилището"
+        status == 403 -> "Ключът няма право да пише в хранилището. Провери в GitHub: Contents → Read and write (GitHub: $text)"
         status == 404 -> "Хранилището не е намерено или ключът няма достъп до него"
         else -> "GitHub отговори с грешка $status"
     }
