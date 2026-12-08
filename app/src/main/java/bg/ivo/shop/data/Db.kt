@@ -63,7 +63,7 @@ class Db {
                 }
             }
             android.database.sqlite.SQLiteCursor(driver, table, query)
-        }, sql, null, null)
+        }, sql, null, "")
         return c.use { readAll(it) }
     }
 
