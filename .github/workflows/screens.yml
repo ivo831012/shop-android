@@ -1,5 +1,8 @@
 name: Screens
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -31,3 +34,13 @@ jobs:
           path: |
             app/build/shots
             app/build/reports/tests
+      - name: Publish shots to branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r app/build/shots/. /tmp/out/ 2>/dev/null || true
+          cd /tmp/out
+          git init -q -b shots
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A && git commit -qm "Снимки ${{ github.sha }}" || exit 0
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots
