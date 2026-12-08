@@ -65,9 +65,45 @@ object Ic {
         "undo" to "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3",
     )
 
+    /** Разделя съкратения SVG запис (напр. „a3 3 0 013 3“) на ясни числа, за да го прочете Compose. */
+    fun normalize(d: String): String {
+        val out = StringBuilder()
+        var i = 0
+        var cmd = ' '
+        var argIdx = 0
+        fun readNumber(): String {
+            val st = i
+            if (i < d.length && (d[i] == '-' || d[i] == '+')) i++
+            var dot = false
+            while (i < d.length) {
+                val ch = d[i]
+                if (ch.isDigit()) i++
+                else if (ch == '.' && !dot) { dot = true; i++ }
+                else if ((ch == 'e' || ch == 'E') && i + 1 < d.length && (d[i + 1].isDigit() || d[i + 1] == '-')) { i += 2; while (i < d.length && d[i].isDigit()) i++; break }
+                else break
+            }
+            return d.substring(st, i)
+        }
+        while (i < d.length) {
+            val ch = d[i]
+            when {
+                ch.isLetter() -> { cmd = ch; argIdx = 0; out.append(' ').append(ch); i++ }
+                ch == ' ' || ch == ',' -> i++
+                else -> {
+                    val isFlag = (cmd == 'a' || cmd == 'A') && (argIdx % 7 == 3 || argIdx % 7 == 4)
+                    val num = if (isFlag) { i++; ch.toString() } else readNumber()
+                    if (num.isEmpty()) { i++; continue }
+                    out.append(' ').append(num)
+                    argIdx++
+                }
+            }
+        }
+        return out.toString().trim()
+    }
+
     operator fun get(name: String): ImageVector = cache.getOrPut(name) {
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(
-            pathData = addPathNodes(paths[name] ?: paths.getValue("box")),
+            pathData = addPathNodes(normalize(paths[name] ?: paths.getValue("box"))),
             fill = null,
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 2f,
