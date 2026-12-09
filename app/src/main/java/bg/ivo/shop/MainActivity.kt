@@ -25,8 +25,7 @@ import bg.ivo.shop.screens.ConnectScreen
 import bg.ivo.shop.screens.LoginScreen
 import bg.ivo.shop.screens.SetupAdminScreen
 import bg.ivo.shop.screens.Shell
-import bg.ivo.shop.ui.LocalPalette
-import bg.ivo.shop.ui.Palettes
+import bg.ivo.shop.ui.C
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
@@ -50,18 +49,13 @@ fun Context.scan(onResult: (String) -> Unit) {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+        )
         val app = (application as ShopApplication).state
         setContent {
-            val dark = app.themeId == "original"
-            androidx.compose.runtime.LaunchedEffect(dark) {
-                enableEdgeToEdge(
-                    statusBarStyle = if (dark) androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-                    else androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-                    navigationBarStyle = androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-                )
-            }
-            CompositionLocalProvider(LocalApp provides app, LocalPalette provides Palettes.of(app.themeId)) {
+            CompositionLocalProvider(LocalApp provides app) {
                 Root(app)
             }
         }
@@ -75,7 +69,6 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun Root(app: AppState) {
-    val p = LocalPalette.current
     @Suppress("UNUSED_VARIABLE") val v = app.version
     val screen = when {
         app.config == null -> "connect"
@@ -84,7 +77,7 @@ private fun Root(app: AppState) {
         app.user == null -> "login"
         else -> "shell"
     }
-    Box(Modifier.fillMaxSize().background(p.bg)) {
+    Box(Modifier.fillMaxSize().background(C.bg)) {
         AnimatedContent(screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "root") { s ->
             when (s) {
                 "connect" -> ConnectScreen()

@@ -26,8 +26,12 @@ jobs:
           mkdir -p /tmp/f app/src/main/res/font
           curl -fsSL -o /tmp/f/onest.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/onest/Onest%5Bwght%5D.ttf"
           curl -fsSL -o /tmp/f/golos.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/golostext/GolosText%5Bwght%5D.ttf"
-          for w in 600 700 800; do fonttools varLib.instancer /tmp/f/onest.ttf wght=$w -o app/src/main/res/font/onest_$w.ttf; done
+          for w in 600 700; do fonttools varLib.instancer /tmp/f/onest.ttf wght=$w -o app/src/main/res/font/onest_$w.ttf; done
           for w in 400 500 600 700; do fonttools varLib.instancer /tmp/f/golos.ttf wght=$w -o app/src/main/res/font/golos_$w.ttf; done
+          base=https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono
+          curl -fsSL -o app/src/main/res/font/plex_400.ttf $base/IBMPlexMono-Regular.ttf
+          curl -fsSL -o app/src/main/res/font/plex_500.ttf $base/IBMPlexMono-Medium.ttf
+          curl -fsSL -o app/src/main/res/font/plex_600.ttf $base/IBMPlexMono-SemiBold.ttf
           ls -la app/src/main/res/font
       - name: Build
         env:

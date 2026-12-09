@@ -1,5 +1,8 @@
 package bg.ivo.shop.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -16,18 +19,22 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,12 +46,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -53,67 +61,105 @@ import bg.ivo.shop.BuildConfig
 import bg.ivo.shop.LocalApp
 import bg.ivo.shop.data.Pin
 import bg.ivo.shop.data.ROLE_NAME
-import bg.ivo.shop.data.User
+import bg.ivo.shop.data.UpdateInfo
+import bg.ivo.shop.data.Updater
 import bg.ivo.shop.data.str
 import bg.ivo.shop.scan
 import bg.ivo.shop.ui.Btn
 import bg.ivo.shop.ui.BtnKind
+import bg.ivo.shop.ui.C
 import bg.ivo.shop.ui.Card
+import bg.ivo.shop.ui.CardTitle
 import bg.ivo.shop.ui.Field
+import bg.ivo.shop.ui.Icon
 import bg.ivo.shop.ui.IconBtn
-import bg.ivo.shop.ui.LocalPalette
-import bg.ivo.shop.ui.R18
-import bg.ivo.shop.ui.R22
+import bg.ivo.shop.ui.Input
+import bg.ivo.shop.ui.Meter
+import bg.ivo.shop.ui.PillKind
+import bg.ivo.shop.ui.PillTag
+import bg.ivo.shop.ui.R10
+import bg.ivo.shop.ui.R12
+import bg.ivo.shop.ui.R16
 import bg.ivo.shop.ui.T
+import bg.ivo.shop.ui.Toggle
+import bg.ivo.shop.ui.ToastHost
 import bg.ivo.shop.ui.Type
+import bg.ivo.shop.ui.initials
 import bg.ivo.shop.ui.pressable
-import kotlinx.coroutines.delay
+import bg.ivo.shop.ui.toast
 import kotlinx.coroutines.launch
 
-/** Логото: торбичка с двете цветни квадратчета (като иконката на сайта). */
+/** Логото на сайта: тъмносин квадрат с торбичка и двете цветни квадратчета. */
 @Composable
 fun Logo(size: Dp = 72.dp) {
     Canvas(Modifier.size(size)) {
         val s = this.size.width / 512f
-        drawRoundRect(Color(0xFF1E3554), cornerRadius = CornerRadius(112 * s, 112 * s))
-        val bag = Path().apply {
+        drawRoundRect(C.acc, cornerRadius = CornerRadius(112 * s, 112 * s))
+        val st = Stroke(28 * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawPath(Path().apply {
             moveTo(128 * s, 196 * s); lineTo(384 * s, 196 * s); lineTo(362 * s, 358 * s)
             cubicTo(360 * s, 374 * s, 346 * s, 386 * s, 330 * s, 386 * s); lineTo(182 * s, 386 * s)
             cubicTo(166 * s, 386 * s, 152 * s, 374 * s, 150 * s, 358 * s); close()
-        }
-        val st = Stroke(28 * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        drawPath(bag, Color(0xFFF6F6F3), style = st)
-        val handle = Path().apply {
+        }, C.bg, style = st)
+        drawPath(Path().apply {
             moveTo(200 * s, 196 * s); lineTo(200 * s, 172 * s)
             cubicTo(200 * s, 141 * s, 225 * s, 116 * s, 256 * s, 116 * s)
             cubicTo(287 * s, 116 * s, 312 * s, 141 * s, 312 * s, 172 * s); lineTo(312 * s, 196 * s)
-        }
-        drawPath(handle, Color(0xFFF6F6F3), style = st)
-        drawRoundRect(Color(0xFFC6D3C0), Offset(196 * s, 268 * s), Size(56 * s, 56 * s), CornerRadius(10 * s, 10 * s))
-        drawRoundRect(Color(0xFFE0D2A9), Offset(262 * s, 268 * s), Size(56 * s, 56 * s), CornerRadius(10 * s, 10 * s))
+        }, C.bg, style = st)
+        drawRoundRect(C.cat("sage"), Offset(196 * s, 268 * s), Size(56 * s, 56 * s), CornerRadius(10 * s, 10 * s))
+        drawRoundRect(C.cat("wheat"), Offset(262 * s, 268 * s), Size(56 * s, 56 * s), CornerRadius(10 * s, 10 * s))
     }
 }
 
 @Composable
 fun Loader() {
     val t = rememberInfiniteTransition(label = "l")
-    val a by t.animateFloat(0.85f, 1.05f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "s")
+    val a by t.animateFloat(0.9f, 1.05f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "s")
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Box(Modifier.size(80.dp), contentAlignment = Alignment.Center) { Logo((72 * a).dp) }
-        T("Зареждам данните…", Type.label, LocalPalette.current.inkMuted)
+        Box(Modifier.size(80.dp), contentAlignment = Alignment.Center) { Logo((64 * a).dp) }
+        T("Зареждане…", Type.sub, C.mute)
+    }
+}
+
+/** Обвивката на началните екрани (като .login на сайта). */
+@Composable
+private fun StartPage(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().background(C.bg)) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.Center,
+        ) { Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().align(Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(18.dp)) { content() } }
+        ToastHost()
+    }
+}
+
+/** Голям бутон за избор (person на сайта). */
+@Composable
+private fun Choice(icon: String, title: String, text: String, dark: Boolean, onClick: () -> Unit, enabled: Boolean = true) {
+    Row(
+        Modifier.fillMaxWidth().clip(R12).background(C.panel).pressable(onClick, enabled).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(if (dark) C.acc else C.card), contentAlignment = Alignment.Center) {
+            Icon(icon, if (dark) C.accInk else C.ink, 20.dp)
+        }
+        Column(Modifier.weight(1f)) {
+            T(title, Type.bodyB.copy(fontSize = Type.bodyB.fontSize * 1.07f))
+            T(text, Type.sub, C.mute)
+        }
     }
 }
 
 @Composable
 fun ConnectScreen() {
     val app = LocalApp.current
-    val p = LocalPalette.current
     val ctx = LocalContext.current
     val uri = LocalUriHandler.current
     val scope = rememberCoroutineScope()
-    var repo by remember { mutableStateOf("ivo831012/shop-data") }
+    var step by remember { mutableStateOf("choose") }
+    var repo by remember { mutableStateOf("") }
     var token by remember { mutableStateOf("") }
-    var name by remember { mutableStateOf(android.os.Build.MODEL ?: "") }
+    var name by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var help by remember { mutableStateOf(false) }
@@ -127,96 +173,96 @@ fun ConnectScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding()) {
-        Column(
-            Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)).background(p.header)
-                .statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 56.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+    StartPage {
+        Column {
+            PillTag("Каса и склад", PillKind.Acc)
+            T("Свързване на устройство", Type.h1.copy(fontSize = Type.h1.fontSize * 1.17f), C.ink, Modifier.padding(top = 14.dp))
+            T("Всяко устройство има своя база и работи без интернет. Когато има връзка, данните се синхронизират с вашето частно хранилище в GitHub.",
+                Type.body.copy(lineHeight = Type.body.lineHeight * 1.08f), C.mute, Modifier.padding(top = 6.dp))
+        }
+        if (step == "choose") Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Choice("stock", "Свържи с GitHub", "За истинска работа. Данните се синхронизират между всички устройства.", true, { step = "github" })
+            Choice("pos", if (busy) "Подготвя…" else "Пробвай с примерни данни", "Само на това устройство, без синхронизация. Вход с ПИН 0000.", false, {
+                busy = true; scope.launch { app.startDemo(); busy = false }
+            }, enabled = !busy)
+        } else Column(
+            Modifier.clip(R16).background(C.card).border(1.dp, C.line, R16).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Box(Modifier.size(72.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(p.onHeader.copy(alpha = 0.9f)).padding(4.dp)) { Logo(64.dp) }
-            T("Каса и склад", Type.display, p.onHeader)
-            T("Продажби, склад и отчети — на телефона, и без интернет.", Type.body, p.onHeader.copy(alpha = 0.85f))
-        }
-        Column(Modifier.padding(horizontal = 16.dp).offset(y = (-32).dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Card {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    T("Свържи с GitHub", Type.heading, p.ink, Modifier.weight(1f))
-                    IconBtn("qr", { ctx.scan { s -> app.parseLink(s)?.let { (r, t) -> repo = r; token = t; connect(r, t) } ?: run { err = "Това не е QR код за свързване" } } }, p.primarySoft, p.onPrimarySoft)
-                }
-                T("Данните на всички устройства се пазят в едно хранилище и се синхронизират сами.", Type.caption, p.inkMuted, Modifier.padding(top = 2.dp, bottom = 12.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Field("Хранилище с данните", repo, { repo = it }, placeholder = "собственик/хранилище")
-                    Field("Ключ за достъп", token, { token = it }, placeholder = "github_pat_…", password = true)
-                    Field("Име на устройството", name, { name = it }, placeholder = "напр. Каса 1")
-                }
-                if (err.isNotEmpty()) T(err, Type.label, p.danger, Modifier.padding(top = 10.dp))
-                Spacer(Modifier.height(14.dp))
-                Btn(if (busy) "Свързване…" else "Свържи", { connect() }, Modifier.fillMaxWidth(), enabled = !busy && repo.isNotBlank() && token.isNotBlank(), icon = "link")
-                Spacer(Modifier.height(4.dp))
-                Btn(if (help) "Скрий упътването" else "Как да взема ключ?", { help = !help }, Modifier.fillMaxWidth(), BtnKind.Ghost, height = 44.dp)
-                if (help) Column(Modifier.clip(R18).background(p.surfaceSoft).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    T("1. Отвори страницата за нов ключ в GitHub.", Type.body, p.ink)
-                    T("2. Repository access → Only select repositories → хранилището с данните.", Type.body, p.ink)
-                    T("3. Permissions → Contents → Read and write.", Type.body, p.ink)
-                    T("4. Generate token, копирай ключа и го постави тук.", Type.body, p.ink)
-                    T("По-лесно: на устройство, което вече е свързано, отвори Още → Свържи друго устройство и сканирай QR кода с бутона горе.", Type.caption, p.inkMuted)
-                    Btn("Отвори GitHub", { uri.openUri("https://github.com/settings/personal-access-tokens/new") }, Modifier.fillMaxWidth().padding(top = 6.dp), BtnKind.Soft, icon = "key", height = 44.dp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                T("Сканирайте QR кода от свързано устройство или въведете данните.", Type.sub, C.mute, Modifier.weight(1f))
+                Spacer(Modifier.width(10.dp))
+                IconBtn("barcode", {
+                    ctx.scan { s -> app.parseLink(s)?.let { (r, t) -> repo = r; token = t; connect(r, t) } ?: run { err = "Това не е QR код за свързване" } }
+                }, bg = C.accSoft, tint = C.acc, size = 44.dp)
+            }
+            Field("Хранилище с данните", hint = "Частно хранилище, напр. потребител/shop-data") {
+                Input(repo, { repo = it }, Modifier.fillMaxWidth(), "потребител/shop-data")
+            }
+            Field("Ключ за достъп (token)") { Input(token, { token = it }, Modifier.fillMaxWidth(), "github_pat_…", password = true) }
+            Column {
+                T("Как да създам ключ?", Type.bodyB.copy(fontSize = Type.bodyB.fontSize * 0.93f), C.acc, Modifier.pressable({ help = !help }))
+                AnimatedVisibility(help) {
+                    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf(
+                            "Отворете github.com/settings/personal-access-tokens/new",
+                            "Token name: напр. „Каса 1“. Expiration: до 1 година.",
+                            "Repository access: Only select repositories → изберете хранилището с данните.",
+                            "Permissions → Repository permissions → Contents: Read and write.",
+                            "Натиснете Generate token и копирайте ключа тук.",
+                        ).forEachIndexed { i, s -> T("${i + 1}. $s", Type.sub, C.mute) }
+                        Btn("Отвори GitHub", { uri.openUri("https://github.com/settings/personal-access-tokens/new") }, Modifier.padding(top = 6.dp), small = true, icon = "key")
+                    }
                 }
             }
-            Card {
-                T("Само да пробвам", Type.heading, p.ink)
-                T("Примерно кафене с артикули, рецепти и наличности. Данните остават само на този телефон. Вход с ПИН 0000.", Type.caption, p.inkMuted, Modifier.padding(top = 2.dp, bottom = 12.dp))
-                Btn("Пробвай с примерни данни", { scope.launch { app.startDemo() } }, Modifier.fillMaxWidth(), BtnKind.Soft, icon = "store")
+            Field("Име на устройството", hint = "Вижда се в историята на синхронизацията") {
+                Input(name, { name = it }, Modifier.fillMaxWidth(), "напр. Каса 1, Телефон Мария")
             }
-            T("Разработено от Ивайло Анастасов · версия ${BuildConfig.VERSION_NAME}", Type.caption, p.inkMuted, Modifier.fillMaxWidth().navigationBarsPadding(), align = TextAlign.Center)
+            if (err.isNotEmpty()) T(err, Type.bodyB.copy(fontSize = Type.bodyB.fontSize * 0.96f), C.bad)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
+                Btn("Назад", { step = "choose"; err = "" })
+                Btn(if (busy) "Свързване…" else "Свържи", { connect() }, kind = BtnKind.Pri, enabled = !busy && repo.isNotBlank() && token.isNotBlank())
+            }
         }
+        T("Разработено от Ивайло Анастасов · версия ${BuildConfig.VERSION_NAME}", Type.small, C.faint)
     }
 }
 
 @Composable
 fun SetupAdminScreen() {
     val app = LocalApp.current
-    val p = LocalPalette.current
     val scope = rememberCoroutineScope()
     var name by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf("") }
-    var pin2 by remember { mutableStateOf("") }
+    var demo by remember { mutableStateOf(true) }
     var err by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding()) {
-        bg.ivo.shop.ui.Header("Първи вход", "Хранилището е празно")
-        Column(Modifier.padding(horizontal = 16.dp).offset(y = (-30).dp)) {
-            Card {
-                T("Създай администратора", Type.heading, p.ink)
-                T("Той ще добавя служителите, артикулите и настройките. Другите устройства ще го изтеглят сами.", Type.caption, p.inkMuted, Modifier.padding(top = 2.dp, bottom = 12.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Field("Име", name, { name = it }, placeholder = "напр. Ивайло")
-                    Field("ПИН код (4–8 цифри)", pin, { if (it.length <= 8 && it.all(Char::isDigit)) pin = it }, keyboard = KeyboardType.NumberPassword, password = true)
-                    Field("Повтори ПИН кода", pin2, { if (it.length <= 8 && it.all(Char::isDigit)) pin2 = it }, keyboard = KeyboardType.NumberPassword, password = true)
-                }
-                if (err.isNotEmpty()) T(err, Type.label, p.danger, Modifier.padding(top = 10.dp))
-                Spacer(Modifier.height(14.dp))
-                Btn("Създай и влез", {
-                    err = when {
-                        name.isBlank() -> "Въведете име"
-                        !Pin.valid(pin) -> "ПИН кодът трябва да е от 4 до 8 цифри"
-                        pin != pin2 -> "ПИН кодовете не съвпадат"
-                        else -> ""
-                    }
-                    if (err.isEmpty() && !busy) { busy = true; scope.launch { runCatching { app.createFirstAdmin(name.trim(), pin) }.onFailure { err = it.message ?: "Грешка" }; busy = false } }
-                }, Modifier.fillMaxWidth(), icon = "check", enabled = !busy)
-                Btn("Друго хранилище", { app.disconnect() }, Modifier.fillMaxWidth().padding(top = 4.dp), BtnKind.Ghost, height = 44.dp)
+    StartPage {
+        Column {
+            PillTag("Каса и склад", PillKind.Acc)
+            T("Първо устройство", Type.h1.copy(fontSize = Type.h1.fontSize * 1.17f), C.ink, Modifier.padding(top = 14.dp))
+            T("Хранилището е празно. Създайте администратора, който ще управлява приложението.", Type.body, C.mute, Modifier.padding(top = 6.dp))
+        }
+        Column(Modifier.clip(R16).background(C.card).border(1.dp, C.line, R16).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Field("Вашето име") { Input(name, { name = it }, Modifier.fillMaxWidth(), "напр. Иван Петров") }
+            Field("ПИН код", hint = "От 4 до 8 цифри. С него влизате в касата.") {
+                Input(pin, { if (it.length <= 8 && it.all(Char::isDigit)) pin = it }, Modifier.fillMaxWidth(), keyboard = KeyboardType.NumberPassword, password = true)
+            }
+            Toggle("Добави примерни артикули, за да пробвам", demo, { demo = it })
+            if (err.isNotEmpty()) T(err, Type.bodyB, C.bad)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
+                Btn("Друго хранилище", { app.disconnect() }, kind = BtnKind.Ghost)
+                Btn(if (busy) "Създава…" else "Създай и влез", {
+                    err = when { name.isBlank() -> "Въведете име"; !Pin.valid(pin) -> "ПИН кодът трябва да е от 4 до 8 цифри"; else -> "" }
+                    if (err.isEmpty() && !busy) { busy = true; scope.launch { runCatching { app.createFirstAdmin(name.trim(), pin, demo) }.onFailure { err = it.message ?: "Грешка" }; busy = false } }
+                }, kind = BtnKind.Pri, enabled = !busy)
             }
         }
     }
 }
 
-fun initials(name: String) = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1).uppercase() }
-
 @Composable
 fun LoginScreen() {
     val app = LocalApp.current
-    val p = LocalPalette.current
     val scope = rememberCoroutineScope()
     val v = app.version
     val users = remember(v) { app.read { it.users() } ?: emptyList() }
@@ -224,17 +270,15 @@ fun LoginScreen() {
     var sel by remember { mutableStateOf<String?>(null) }
     var pin by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
-    var shake by remember { mutableStateOf(0) }
+    var shake by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
-    LaunchedEffect(users) { if (users.size == 1) sel = users[0].str("id") }
-    val shakeX = remember { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(shake) {
-        if (shake > 0) for (x in listOf(-14f, 12f, -8f, 6f, 0f)) shakeX.animateTo(x, tween(55))
-    }
+    val shakeX = remember { Animatable(0f) }
+    LaunchedEffect(shake) { if (shake > 0) for (x in listOf(-8f, 8f, -6f, 4f, 0f)) shakeX.animateTo(x, tween(60)) }
+    val selUser = users.firstOrNull { it.str("id") == sel }
 
     fun submit() {
         val id = sel ?: return
-        if (busy) return
+        if (busy || pin.length < 4) return
         busy = true
         scope.launch {
             runCatching { app.login(id, pin) }.onFailure { err = it.message ?: "Грешен ПИН код"; pin = ""; shake++ }
@@ -242,93 +286,154 @@ fun LoginScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        bg.ivo.shop.ui.Header("Кой работи сега?", company.ifEmpty { "Каса и склад" }, bottomPad = 40.dp) {
-            if (app.config?.mode == "github") SyncChip()
+    StartPage {
+        Column {
+            PillTag(company.ifEmpty { "Каса и склад" }, PillKind.Acc)
+            T("Кой работи сега?", Type.h1.copy(fontSize = Type.h1.fontSize * 1.17f), C.ink, Modifier.padding(top = 14.dp))
+            T("Изберете името си и въведете ПИН кода.", Type.body, C.mute)
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (users.isEmpty()) T("Няма служители. Изчакай синхронизацията.", Type.body, p.inkMuted)
-            for (u in users) {
-                val on = sel == u.str("id")
-                Row(
-                    Modifier.fillMaxWidth().clip(R22).background(if (on) p.primarySoft else p.surface)
-                        .border(if (on) 2.dp else 1.dp, if (on) p.primary else p.line, R22)
-                        .pressable({ sel = u.str("id"); pin = ""; err = "" }).padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.size(44.dp).clip(CircleShape).background(if (on) p.primary else p.surfaceSoft), contentAlignment = Alignment.Center) {
-                        T(initials(u.str("name")), Type.button, if (on) p.onPrimary else p.ink)
+        if (users.isEmpty()) T(if (app.sync.state == "syncing") "Изтегляне на данните…" else "Няма служители. Изчакайте синхронизацията.", Type.body, C.mute)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            users.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { u ->
+                        val on = sel == u.str("id")
+                        val bg by animateColorAsState(if (on) C.acc else C.panel, label = "person")
+                        Column(
+                            Modifier.weight(1f).clip(R12).background(bg).pressable({ sel = u.str("id"); pin = ""; err = "" }).padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            Box(Modifier.size(40.dp).clip(CircleShape).background(C.card), contentAlignment = Alignment.Center) {
+                                T(initials(u.str("name")), Type.bodyB, C.ink)
+                            }
+                            Column {
+                                T(u.str("name"), Type.bodyB.copy(fontSize = Type.bodyB.fontSize * 1.07f), if (on) C.accInk else C.ink, maxLines = 2)
+                                T(ROLE_NAME[u.str("role")] ?: "", Type.sub, if (on) C.accInk.copy(alpha = 0.7f) else C.mute)
+                            }
+                        }
                     }
-                    Spacer(Modifier.size(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        T(u.str("name"), Type.button, p.ink)
-                        T(ROLE_NAME[u.str("role")] ?: "", Type.caption, p.inkMuted)
-                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
-        // ПИН панел
-        Column(
-            Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(p.surface)
-                .navigationBarsPadding().padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Row(Modifier.offset(x = shakeX.value.dp).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.clip(R16).background(C.card).border(1.dp, C.line, R16).padding(22.dp)) {
+            T(selUser?.str("name") ?: "Изберете потребител", Type.bodyB, C.ink, Modifier.fillMaxWidth(), align = TextAlign.Center)
+            Row(Modifier.fillMaxWidth().offset(x = shakeX.value.dp).padding(top = 8.dp, bottom = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
                 repeat(maxOf(4, pin.length)) { i ->
-                    Box(Modifier.size(14.dp).clip(CircleShape).background(if (i < pin.length) p.primary else p.surfaceSoft))
+                    val on = i < pin.length
+                    Box(Modifier.size(14.dp).clip(CircleShape).background(if (on) C.acc else Color.Transparent).border(2.dp, if (on) C.acc else C.line, CircleShape))
                 }
             }
-            T(if (err.isNotEmpty()) err else if (sel == null) "Избери името си" else "Въведи ПИН кода", Type.label, if (err.isNotEmpty()) p.danger else p.inkMuted, Modifier.padding(bottom = 8.dp))
-            val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "ok")
-            for (row in keys.chunked(3)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 5.dp)) {
-                    for (k in row) {
-                        val isOk = k == "ok"
+            listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("del", "0", "ok")).forEach { row ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { k ->
+                        val enabled = when (k) { "del" -> true; "ok" -> sel != null && pin.length >= 4 && !busy; else -> sel != null }
+                        val bg = when (k) { "del" -> Color.Transparent; "ok" -> if (enabled) C.acc else C.acc.copy(alpha = 0.4f); else -> C.panel }
                         Box(
-                            Modifier.size(width = 96.dp, height = 56.dp).clip(R18)
-                                .background(if (isOk) (if (sel != null && pin.length >= 4) p.primary else p.surfaceSoft) else p.surfaceSoft)
-                                .pressable({
-                                    err = ""
-                                    when (k) {
-                                        "del" -> pin = pin.dropLast(1)
-                                        "ok" -> submit()
-                                        else -> if (pin.length < 8) pin += k
-                                    }
-                                }, scaleTo = 0.92f),
+                            Modifier.weight(1f).height(58.dp).clip(R10).background(bg).pressable({
+                                err = ""
+                                when (k) { "del" -> pin = pin.dropLast(1); "ok" -> submit(); else -> if (pin.length < 8) pin += k }
+                            }, enabled, 0.96f),
                             contentAlignment = Alignment.Center,
                         ) {
                             when (k) {
-                                "del" -> bg.ivo.shop.ui.Icon("undo", p.ink, 22.dp)
-                                "ok" -> bg.ivo.shop.ui.Icon("check", if (sel != null && pin.length >= 4) p.onPrimary else p.inkMuted, 24.dp)
-                                else -> T(k, Type.title, p.ink)
+                                "del" -> T("Изтрий", Type.btn.copy(fontSize = Type.btn.fontSize * 0.93f), C.mute)
+                                "ok" -> Icon("check", C.accInk, 22.dp, stroke = 2.2f)
+                                else -> T(k, Type.num.copy(fontSize = Type.num.fontSize * 1.57f), if (enabled) C.ink else C.ink.copy(alpha = 0.4f))
                             }
                         }
                     }
                 }
             }
+            T(err, Type.bodyB.copy(fontSize = Type.bodyB.fontSize * 0.93f), C.bad, Modifier.fillMaxWidth().heightIn(min = 22.dp).padding(top = 12.dp), align = TextAlign.Center)
         }
     }
 }
 
-/** Малък чип със състоянието на синхронизацията (в шапката). */
+// ---------------- общи карти: синхронизация и обновяване ----------------
+fun syncText(state: String, pending: Int, message: String): String = when (state) {
+    "syncing" -> "синхронизира…"
+    "ok" -> if (pending > 0) "чака $pending" else "синхронизирано"
+    "offline" -> "офлайн"
+    "error" -> "грешка при синхронизация"
+    else -> "свързва…"
+}
+
 @Composable
-fun SyncChip() {
+fun SyncBadge() {
     val app = LocalApp.current
-    val p = LocalPalette.current
+    val c = app.config
+    if (c?.mode != "github") { Row(verticalAlignment = Alignment.CenterVertically) { Dot(C.mute); T("само на устройството", Type.sub.copy(fontWeight = FontWeight(600)), C.mute) }; return }
     val s = app.sync
-    val (icon, text) = when (s.state) {
-        "syncing" -> "sync" to "Синхр…"
-        "ok" -> "cloud" to if (s.pending > 0) "${s.pending} чакат" else "Синхр."
-        "offline" -> "cloudoff" to "Офлайн"
-        "error" -> "warn" to "Грешка"
-        else -> "cloud" to "…"
-    }
-    Row(
-        Modifier.height(32.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(p.onHeader.copy(alpha = 0.16f))
-            .pressable({ app.syncNow() }).padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        bg.ivo.shop.ui.Icon(icon, p.onHeader, 15.dp)
-        T(text, Type.caption.copy(fontWeight = androidx.compose.ui.text.font.FontWeight(700)), p.onHeader)
+    val good = s.state == "ok" || s.state == "syncing" || s.state == "idle"
+    Row(Modifier.pressable({ app.syncNow() }), verticalAlignment = Alignment.CenterVertically) {
+        Dot(if (good) C.ok else C.warn)
+        T(syncText(s.state, s.pending, s.message), Type.sub.copy(fontWeight = FontWeight(600)), if (good) C.ok else C.warn, maxLines = 1)
     }
 }
+
+@Composable
+private fun Dot(c: Color) { Box(Modifier.padding(end = 6.dp).size(8.dp).clip(CircleShape).background(c)) }
+
+@Composable
+fun SyncCard() {
+    val app = LocalApp.current
+    val cfg = app.config ?: return
+    val s = app.sync
+    Column(Modifier.fillMaxWidth().clip(R12).background(C.panel).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                T(if (cfg.mode == "github") "${cfg.owner}/${cfg.repo}" else "Пробен режим", Type.bodyB, maxLines = 1)
+                T(if (cfg.mode == "github") "Устройство: ${cfg.deviceName}" else "Данните са само на това устройство.", Type.sub, C.mute)
+            }
+            if (cfg.mode == "github") Btn(null, { app.syncNow() }, icon = "sync", small = true)
+        }
+        if (cfg.mode == "github") {
+            SyncBadge()
+            if (s.state == "error" && s.message.isNotEmpty()) T(s.message, Type.sub, C.bad)
+        }
+    }
+}
+
+/** Проверка за нова версия в GitHub и инсталиране отгоре. */
+@Composable
+fun UpdateCard() {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var info by remember { mutableStateOf<UpdateInfo?>(null) }
+    var state by remember { mutableStateOf("idle") }
+    var progress by remember { mutableStateOf(0f) }
+    LaunchedEffect(Unit) { Updater.check(ctx)?.let { info = it; state = "found" } }
+    Column(Modifier.fillMaxWidth().clip(R12).background(if (state == "found") C.accSoft else C.panel).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon("download", if (state == "found") C.acc else C.mute, 20.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                T(if (state == "found") "Има нова версия ${info?.version}" else "Версия ${BuildConfig.VERSION_NAME}", Type.bodyB, if (state == "found") C.acc else C.ink)
+                T(when (state) {
+                    "checking" -> "Проверява…"
+                    "none" -> "Това е най-новата версия."
+                    "found" -> "Сваля се и се слага отгоре. Данните остават."
+                    "downloading" -> "Сваляне… ${(progress * 100).toInt()}%"
+                    else -> "Провери дали има по-нова."
+                }, Type.sub, C.mute)
+            }
+        }
+        if (state == "downloading") Meter(progress)
+        if (state == "found") Btn("Обнови", {
+            val i = info ?: return@Btn
+            if (!Updater.canInstall(ctx)) { toast("Разрешете инсталиране от това приложение и натиснете пак"); Updater.openInstallPermission(ctx); return@Btn }
+            state = "downloading"
+            scope.launch {
+                val f = Updater.download(ctx, i) { progress = it }
+                if (f != null) Updater.install(ctx, f) else toast("Свалянето не успя", true)
+                state = "found"
+            }
+        }, Modifier.fillMaxWidth(), kind = BtnKind.Pri, icon = "download")
+        else Btn("Провери за обновяване", {
+            state = "checking"
+            scope.launch { val r = Updater.check(ctx); info = r; state = if (r != null) "found" else "none" }
+        }, Modifier.fillMaxWidth(), icon = "sync", enabled = state != "checking" && state != "downloading")
+    }
+}
+

@@ -123,7 +123,10 @@ class AppState(private val ctx: Context) {
         logoutLocal()
         loading = true
         val e = withContext(Dispatchers.IO) {
-            Engine(dirOf(c), c.deviceId).also { Seed.demo(it) }
+            Engine(dirOf(c), c.deviceId).also { en ->
+                val id = en.mutate("POST", "/users", JSONObject().put("name", "Администратор").put("role", "admin").put("pin", "0000"), null) as String
+                Seed.demo(en, User(id, "Администратор", "admin"))
+            }
         }
         e.onChange = { scope.launch { version++ } }
         engine = e
@@ -167,11 +170,13 @@ class AppState(private val ctx: Context) {
     private fun logoutLocal() { user = null; prefs.edit().remove("user").apply() }
     fun logout() = logoutLocal()
 
-    suspend fun createFirstAdmin(name: String, pin: String) {
+    suspend fun createFirstAdmin(name: String, pin: String, demo: Boolean = false) {
         val e = engine ?: return
         withContext(Dispatchers.Default) {
             val id = e.mutate("POST", "/users", JSONObject().put("name", name).put("role", "admin").put("pin", pin), null) as String
-            e.login(id, pin)
+            val u = e.login(id, pin)
+            if (demo) Seed.demo(e, u)
+            u
         }.let { u ->
             user = u
             prefs.edit().putString("user", JSONObject().put("id", u.id).put("name", u.name).put("role", u.role).toString()).apply()

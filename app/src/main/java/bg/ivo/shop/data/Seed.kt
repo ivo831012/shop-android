@@ -5,11 +5,10 @@ import org.json.JSONObject
 
 /** Примерни данни за кафе — същите като core/seed.js, плюс администратор с ПИН 0000. */
 object Seed {
-    fun demo(e: Engine) {
-        fun call(m: String, p: String, b: JSONObject = JSONObject()) = e.mutate(m, p, b, null)
+    fun demo(e: Engine, user: User) {
+        fun call(m: String, p: String, b: JSONObject = JSONObject()) = e.mutate(m, p, b, user)
         fun o(vararg kv: Pair<String, Any?>) = JSONObject().apply { kv.forEach { (k, v) -> put(k, v ?: JSONObject.NULL) } }
 
-        call("POST", "/users", o("name" to "Администратор", "role" to "admin", "pin" to "0000"))
         call("PUT", "/settings", o("company_name" to "Кафе „Ъгъла“"))
         for ((n, r, pin) in listOf(Triple("Мария Петрова", "cashier", "1111"), Triple("Георги Иванов", "manager", "2222"), Triple("Деси Колева", "stock", "3333")))
             call("POST", "/users", o("name" to n, "role" to r, "pin" to pin))

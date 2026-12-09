@@ -14,55 +14,61 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Линейни иконки (24×24, дебелина 2, заоблени краища). */
+/** Иконките на сайта (24×24, линия 1.7, заоблени краища). */
 object Ic {
     private val cache = HashMap<String, ImageVector>()
-    private fun c(x: Float, y: Float, r: Float) = "M${x - r} ${y}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0"
+    val CAT_ICONS = listOf("cup", "glass", "bottle", "wine", "bread", "cake", "pizza", "bowl", "leaf", "set", "box", "tag")
 
     private val paths: Map<String, String> = mapOf(
-        "pos" to "M7 3h10a3 3 0 013 3v12a3 3 0 01-3 3H7a3 3 0 01-3-3V6a3 3 0 013-3zM8 7h8M8 11h2M14 11h2M8 15h2M14 15h2",
-        "box" to "M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9",
-        "chart" to "M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6",
-        "more" to c(5f, 12f, 1.3f) + c(12f, 12f, 1.3f) + c(19f, 12f, 1.3f),
-        "scan" to "M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 8v8M11 8v8M14 8v8M17 8v8",
-        "search" to c(11f, 11f, 7f) + "M20 20l-3.5-3.5",
-        "user" to c(12f, 8f, 4f) + "M4 21c0-4 3.6-7 8-7s8 3 8 7",
-        "users" to c(9f, 8f, 3.2f) + "M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3 3 0 010 6M18 14c2 .6 3.5 2.8 3.5 6",
-        "arrow" to "M5 12h14M13 6l6 6-6 6",
-        "back" to "M19 12H5M11 6l-6 6 6 6",
-        "sync" to "M20 12a8 8 0 01-14 5.3M4 12a8 8 0 0114-5.3M18 3v4h-4M6 21v-4h4",
+        "cup" to "M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9ZM16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M12 3.5v2.5",
+        "glass" to "M6 3.5h12l-1.6 15.2a2 2 0 0 1-2 1.8H9.6a2 2 0 0 1-2-1.8L6 3.5ZM6.6 9h10.8",
+        "bread" to "M4 15c0-5 3.6-9 8-9s8 4 8 9v2.5H4V15ZM9 7.5 10 17.5M15 7.5 14 17.5",
+        "cake" to "M3.5 19.5h17v-7l-17-5v12ZM3.5 13.5h17M12 4.5v3",
+        "set" to "M5.5 6h13a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-13a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2zM3.5 12h17M12 6v13",
+        "box" to "M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4v-9ZM3.5 7.5 12 11.5l8.5-4M12 11.5v9",
+        "bottle" to "M10 2.5h4M10.5 2.5v4L8 10v9.5a1.5 1.5 0 0 0 1.5 1.5h5a1.5 1.5 0 0 0 1.5-1.5V10l-2.5-3.5v-4M8 13h8",
+        "wine" to "M7.5 3.5h9l-.5 5a4 4 0 0 1-8 0l-.5-5ZM12 12.5v8M8.5 20.5h7",
+        "pizza" to "M12 21 3.5 5.5a17 17 0 0 1 17 0L12 21ZM9 9.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
+        "bowl" to "M3.5 11h17a8.5 8.5 0 0 1-17 0ZM8 20.5h8M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3",
+        "leaf" to "M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19 13 11",
+        "tag" to "M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9-8-8ZM6.7 8a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0",
+        "pos" to "M4 7h16l-1.4 10.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 7ZM8.5 7V5.5a3.5 3.5 0 0 1 7 0V7",
+        "stock" to "M3 9 12 4l9 5v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9ZM7 20v-7h10v7M7 16h10",
+        "items" to "M5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1 -1.5 1.5h-4a1.5 1.5 0 0 1 -1.5 -1.5v-4a1.5 1.5 0 0 1 1.5 -1.5zM15 3.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1 -1.5 1.5h-4a1.5 1.5 0 0 1 -1.5 -1.5v-4a1.5 1.5 0 0 1 1.5 -1.5zM5 13.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1 -1.5 1.5h-4a1.5 1.5 0 0 1 -1.5 -1.5v-4a1.5 1.5 0 0 1 1.5 -1.5zM15 13.5h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1 -1.5 1.5h-4a1.5 1.5 0 0 1 -1.5 -1.5v-4a1.5 1.5 0 0 1 1.5 -1.5z",
+        "chart" to "M4 20V10M10 20V4M16 20v-7M22 20H2",
+        "users" to "M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-2.5-5.1",
+        "settings" to "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z",
+        "barcode" to "M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8",
+        "search" to "M4.5 11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0m20 20-4.2-4.2",
         "plus" to "M12 5v14M5 12h14",
         "minus" to "M5 12h14",
-        "close" to "M6 6l12 12M18 6L6 18",
-        "check" to "M5 12.5l4.5 4.5L19 7",
-        "trash" to "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6",
-        "cash" to "M3 7h18v10H3zM6 7v10M18 7v10" + c(12f, 12f, 2.5f),
-        "card" to "M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM3 10h18M7 15h4",
-        "cup" to "M5 8h11v6a5 5 0 01-5 5h-1a5 5 0 01-5-5zM16 10h1.5a2.5 2.5 0 010 5H16M8 3.5c0 1.5 1.5 1.5 1.5 3M12 3.5c0 1.5 1.5 1.5 1.5 3",
-        "glass" to "M6 3h12l-1.5 17a1.5 1.5 0 01-1.5 1.3H9a1.5 1.5 0 01-1.5-1.3zM6.6 9h10.8",
-        "bread" to "M5 19h14a2 2 0 002-2v-5a7 6 0 00-18 0v5a2 2 0 002 2zM9 10l1.5 3M13 9l1.5 3",
-        "cake" to "M4 20h16v-7a2 2 0 00-2-2H6a2 2 0 00-2 2zM4 15c2 1.5 4 1.5 5.3 0 1.4 1.5 4 1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0M12 11V7M12 4.5v.5",
-        "set" to "M4 6h16M4 12h16M4 18h10",
-        "tag" to "M3 12V4h8l10 10-7 7zM7.5 8.5h.01",
-        "truck" to "M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z",
-        "doc" to "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
-        "flame" to "M12 21c-4 0-6-3-6-6 0-4 4-6 4-10 3 2 6 5 6 9 1-1 1.5-2 1.5-3 1.5 1.5 2.5 3.5 2.5 5 0 3-3 5-8 5z",
-        "warn" to "M12 3l10 18H2zM12 10v5M12 18h.01",
-        "store" to "M4 9l1.5-5h13L20 9M4 9h16v11H4zM4 9a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0 2.7 2.7 0 005.3 0M10 20v-5h4v5",
-        "palette" to "M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.6 0-1.3-1-1.6-1-2.6 0-1 .8-1.8 1.8-1.8H16a5 5 0 005-5c0-3.9-4-7-9-7z" + c(7.5f, 11.5f, 1f) + c(10.5f, 7.5f, 1f) + c(15f, 8f, 1f),
+        "x" to "M6 6l12 12M18 6 6 18",
+        "check" to "m4.5 12.5 5 5 10-11",
+        "trash" to "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3",
+        "cash" to "M4.5 6h15a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-15a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2zM9.4 12a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0M6 9.5v5M18 9.5v5",
+        "card" to "M5 5h14a2.5 2.5 0 0 1 2.5 2.5v9a2.5 2.5 0 0 1 -2.5 2.5h-14a2.5 2.5 0 0 1 -2.5 -2.5v-9a2.5 2.5 0 0 1 2.5 -2.5zM2.5 10h19M6.5 15h4",
+        "table" to "M3 8h18M5 8v11M19 8v11M3 8l2-3h14l2 3",
+        "doc" to "M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h3",
+        "logout" to "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h11",
+        "image" to "M5.5 4.5h13a2 2 0 0 1 2 2v11a2 2 0 0 1 -2 2h-13a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2zM7.2 10a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0m4 18 5-5 4 4 2.5-2.5L20 19",
+        "clock" to "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 7.5V12l3 2",
+        "alert" to "M12 4 2.5 20h19L12 4ZM12 10v4.5M12 17.2v.3",
+        "park" to "M6 4h12v16l-6-4-6 4V4Z",
+        "back" to "M15 5l-7 7 7 7",
+        "printer" to "M7 8V3.5h10V8M7 17H4.5V9.5a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5V17H17M7 14h10v6.5H7z",
+        "undo" to "M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11",
+        "wifioff" to "M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.7M22 8.8A15 15 0 0 0 11 5M12 20h.01",
         "qr" to "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2v2M18 18h2v2h-2",
         "download" to "M12 4v11M7 10l5 5 5-5M5 20h14",
-        "logout" to "M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 8l-4 4 4 4M6 12h10",
-        "link" to "M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1",
-        "edit" to "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
-        "chev" to "M9 6l6 6-6 6",
-        "chevl" to "M15 6l-6 6 6 6",
-        "receipt" to "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3",
-        "cloud" to "M7 18a5 5 0 01-.6-10A6 6 0 0118 9a4.5 4.5 0 01-1 9z",
-        "cloudoff" to "M7 18a5 5 0 01-.6-10M9 6.4A6 6 0 0118 9a4.5 4.5 0 012.3 8M3 3l18 18",
-        "key" to c(8f, 14f, 4f) + "M11 11l9-9M17 5l2 2M15 7l2 2",
-        "bag" to "M5 8h14l-1.2 11a2 2 0 01-2 1.8H8.2a2 2 0 01-2-1.8zM9 8V7a3 3 0 016 0v1",
-        "undo" to "M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3",
+        "sync" to "M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4",
+        "key" to "M4 14a4 4 0 1 0 8 0a4 4 0 1 0-8 0M11 11l9-9M17 5l2 2M15 7l2 2",
+        "link" to "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+        "camera" to "M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0",
+        "chev" to "M9 5l7 7-7 7",
+        "cloud" to "M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9z",
+        "calendar" to "M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4",
+        "up" to "M5 15l7-7 7 7",
+        "down" to "M5 9l7 7 7-7",
     )
 
     /** Разделя съкратения SVG запис (напр. „a3 3 0 013 3“) на ясни числа, за да го прочете Compose. */
@@ -79,7 +85,6 @@ object Ic {
                 val ch = d[i]
                 if (ch.isDigit()) i++
                 else if (ch == '.' && !dot) { dot = true; i++ }
-                else if ((ch == 'e' || ch == 'E') && i + 1 < d.length && (d[i + 1].isDigit() || d[i + 1] == '-')) { i += 2; while (i < d.length && d[i].isDigit()) i++; break }
                 else break
             }
             return d.substring(st, i)
@@ -101,25 +106,16 @@ object Ic {
         return out.toString().trim()
     }
 
-    operator fun get(name: String): ImageVector = cache.getOrPut(name) {
+    fun vector(name: String, stroke: Float = 1.7f): ImageVector = cache.getOrPut("$name/$stroke") {
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(
             pathData = addPathNodes(normalize(paths[name] ?: paths.getValue("box"))),
-            fill = null,
-            stroke = SolidColor(Color.Black),
-            strokeLineWidth = 2f,
-            strokeLineCap = StrokeCap.Round,
-            strokeLineJoin = StrokeJoin.Round,
+            fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = stroke,
+            strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
         ).build()
-    }
-
-    /** Иконка за категория по името на иконата от уеб версията. */
-    fun forCategory(icon: String?): String = when (icon) {
-        "cup", "glass", "bread", "cake", "set", "box" -> icon
-        else -> "tag"
     }
 }
 
 @Composable
-fun Icon(name: String, tint: Color, size: Dp = 22.dp, modifier: Modifier = Modifier) {
-    Image(Ic[name], contentDescription = null, colorFilter = ColorFilter.tint(tint), modifier = modifier.size(size))
+fun Icon(name: String, tint: Color, size: Dp = 20.dp, modifier: Modifier = Modifier, stroke: Float = 1.7f) {
+    Image(Ic.vector(name, stroke), contentDescription = null, colorFilter = ColorFilter.tint(tint), modifier = modifier.size(size))
 }
