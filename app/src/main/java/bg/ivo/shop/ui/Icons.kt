@@ -67,6 +67,7 @@ object Ic {
         "chev" to "M9 5l7 7-7 7",
         "cloud" to "M7 1l8a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9z",
         "calendar" to "M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 1l0h16M8 3v4M1 6l 3v4",
+        "send" to "M21 3 3 10.5l7 2.5 2.5 7zM21 3 10 13",
         "up" to "M5 1l5l7-7 7 7",
         "down" to "M5 9l7 7 7-7",
     )

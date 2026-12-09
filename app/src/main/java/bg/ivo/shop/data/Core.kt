@@ -434,7 +434,7 @@ class Core(val db: Db) {
 
     data class Report(
         val count: Long, val total: Double, val cash: Double, val card: Double, val cost: Double,
-        val byHour: List<Row>, val byDay: List<Row>, val top: List<Row>, val byUser: List<Row>, val vat: List<Row>,
+        val byHour: List<Row>, val byDay: List<Row>, val byKind: List<Row>, val top: List<Row>, val byUser: List<Row>, val vat: List<Row>,
         val lowStock: Long, val voids: Long, val openOrders: Long, val openTotal: Double,
     ) {
         val vatTotal get() = vat.sumOf { it.d("vat") }
@@ -450,6 +450,7 @@ class Core(val db: Db) {
         val byHour = db.all("SELECT CAST(strftime('%H', o.closed_at, 'localtime') AS INTEGER) AS hour, SUM(total) AS total, COUNT(*) AS count FROM orders o WHERE $w GROUP BY hour ORDER BY hour", from, to)
         val byDay = db.all("SELECT date(o.closed_at, 'localtime') AS day, SUM(total) AS total, COUNT(*) AS count FROM orders o WHERE $w GROUP BY day ORDER BY day", from, to)
         val top = db.all("SELECT l.product_id, l.name, SUM(l.qty) AS qty, SUM(l.qty * l.price) AS total FROM order_lines l JOIN orders o ON o.id = l.order_id WHERE $w GROUP BY l.product_id ORDER BY total DESC LIMIT 10", from, to)
+        val byKind = db.all("SELECT o.kind, COUNT(*) AS count, SUM(o.total) AS total, COALESCE(SUM(CASE WHEN payment = 'cash' THEN total END), 0) AS cash, COALESCE(SUM(CASE WHEN payment = 'card' THEN total END), 0) AS card FROM orders o WHERE $w GROUP BY o.kind", from, to)
         val byUser = db.all("SELECT u.name, COUNT(*) AS count, SUM(o.total) AS total FROM orders o JOIN users u ON u.id = o.user_id WHERE $w GROUP BY u.id ORDER BY total DESC", from, to)
         val vat = db.all("SELECT l.vat_group, SUM(l.qty * l.price) AS total FROM order_lines l JOIN orders o ON o.id = l.order_id WHERE $w GROUP BY l.vat_group ORDER BY l.vat_group", from, to)
             .map { r -> val p = VAT[r.str("vat_group")] ?: 0.0; r + ("vat" to money(r.d("total") * p / (100 + p))) }
@@ -459,7 +460,7 @@ class Core(val db: Db) {
             WHERE p.active = 1 AND p.type = 'goods' AND p.min_stock > 0 AND COALESCE(s.qty, 0) < p.min_stock""")!!.i("c")
         val voids = db.get("SELECT COUNT(*) c FROM orders o WHERE o.status = 'void' AND date(o.closed_at, 'localtime') BETWEEN ? AND ?", from, to)!!.i("c")
         val open = db.get("SELECT COUNT(*) c, COALESCE(SUM(total), 0) t FROM orders WHERE status = 'open'")!!
-        return Report(sum.i("count"), sum.d("total"), sum.d("cash"), sum.d("card"), money(cost), byHour, byDay, top, byUser, vat, low, voids, open.i("c"), open.d("t"))
+        return Report(sum.i("count"), sum.d("total"), sum.d("cash"), sum.d("card"), money(cost), byHour, byDay, byKind, top, byUser, vat, low, voids, open.i("c"), open.d("t"))
     }
 
     /** Поръчки с редовете им (като /orders в уеб версията). */

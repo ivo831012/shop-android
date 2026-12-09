@@ -82,7 +82,7 @@ open class ScreensTest {
         runBlocking {
             for ((i, pay) in listOf("cash", "card", "cash", "cash").withIndex()) {
                 val a = prods[i * 3 % prods.size]; val b = prods[(i * 5 + 2) % prods.size]
-                app.act("POST", "/orders/pay", JSONObject().put("uid", UUID.randomUUID().toString()).put("payment", pay)
+                app.act("POST", "/orders/pay", JSONObject().put("uid", UUID.randomUUID().toString()).put("payment", pay).put("kind", listOf("here", "takeaway", "delivery", "here")[i])
                     .put("lines", JSONArray().put(JSONObject().put("product_id", a.str("id")).put("qty", 2)).put(JSONObject().put("product_id", b.str("id")).put("qty", 1))))
             }
             // отворена сметка на маса 1

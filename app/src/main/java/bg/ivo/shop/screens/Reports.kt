@@ -104,6 +104,7 @@ fun ReportsScreen(initialFrom: String? = null, initialTo: String? = null) {
     val r = remember(v, from, to) { app.read { it.report(from, to) } }
     val orders = remember(v, from, to) { app.read { it.ordersInRange(from, to) } ?: emptyList() }
     var view by remember { mutableStateOf<DbRow?>(null) }
+    var kindFilter by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf(false) }
 
     fun setRange(a: String, b: String) { if (a <= b) { from = a; to = b } else { from = b; to = a } }
@@ -144,6 +145,30 @@ fun ReportsScreen(initialFrom: String? = null, initialTo: String? = null) {
                 })
             }
             Card(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+                CardTitle("По вид продажба")
+                KINDS.forEach { (k, label) ->
+                    val row = r.byKind.firstOrNull { it.str("kind") == k }
+                    val total = row?.d("total") ?: 0.0
+                    val on = kindFilter == k
+                    Column(
+                        Modifier.fillMaxWidth().clip(bg.ivo.shop.ui.R8).background(if (on) C.accSoft else androidx.compose.ui.graphics.Color.Transparent)
+                            .pressable({ kindFilter = if (on) "" else k }, scaleTo = 0.99f).padding(horizontal = 8.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            bg.ivo.shop.ui.Icon(KIND_ICON.getValue(k), if (on) C.acc else C.mute, 18.dp)
+                            Spacer(Modifier.width(8.dp))
+                            T(label, Type.bodyB, if (on) C.acc else C.ink)
+                            T(" · ${row?.i("count") ?: 0} ${if ((row?.i("count") ?: 0L) == 1L) "бележка" else "бележки"}", Type.body, C.mute, Modifier.weight(1f), maxLines = 1)
+                            T(eur(total), Type.numB)
+                        }
+                        Meter(if (r.total > 0) (total / r.total).toFloat() else 0f)
+                        if (row != null) T("в брой ${eur(row.d("cash"))} · карта ${eur(row.d("card"))}", Type.num.copy(fontSize = Type.small.fontSize, fontWeight = FontWeight(400)), C.mute)
+                    }
+                }
+                T("Докоснете вид, за да видите само неговите бележки.", Type.small, C.faint, Modifier.padding(top = 6.dp, start = 8.dp))
+            }
+            Card(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
                 CardTitle("Най-продавани")
                 if (r.top.isEmpty()) T("Няма продажби за периода.", Type.body, C.mute)
                 r.top.forEachIndexed { i, t ->
@@ -165,9 +190,14 @@ fun ReportsScreen(initialFrom: String? = null, initialTo: String? = null) {
                 }
             }
             T("Бележки", Type.h3, C.ink, Modifier.padding(top = 4.dp, bottom = 12.dp))
-            if (orders.isEmpty()) Card(Modifier.fillMaxWidth().padding(bottom = 16.dp)) { Empty("doc", "Няма бележки за периода") }
+            FlowRow(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip("Всички", kindFilter == "", { kindFilter = "" }, count = "${orders.size}")
+                KINDS.forEach { (k, label) -> Chip(label, kindFilter == k, { kindFilter = k }, count = "${orders.count { it.str("kind") == k }}") }
+            }
+            val shownOrders = orders.filter { kindFilter == "" || it.str("kind") == kindFilter }
+            if (shownOrders.isEmpty()) Card(Modifier.fillMaxWidth().padding(bottom = 16.dp)) { Empty("doc", "Няма бележки за периода") }
             else Column(Modifier.padding(bottom = 16.dp).clip(R12).background(C.card).border(1.dp, C.line, R12)) {
-                orders.take(200).forEachIndexed { i, o ->
+                shownOrders.take(200).forEachIndexed { i, o ->
                     if (i > 0) Divider()
                     val void = o.str("status") == "void"
                     Row(Modifier.fillMaxWidth().alpha(if (void) 0.5f else 1f).pressable({ view = o; confirm = false }, scaleTo = 0.99f).padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -180,6 +210,10 @@ fun ReportsScreen(initialFrom: String? = null, initialTo: String? = null) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 T(o.str("user_name") + " · ", Type.sub, C.mute, Modifier.weight(1f, fill = false), maxLines = 1)
                                 if (void) PillTag("сторно", PillKind.Bad) else T(if (o.str("payment") == "card") "Карта" else "В брой", Type.sub, C.ink)
+                            }
+                            Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                KindTag(o.str("kind"))
+                                o.s2("table_name")?.let { PillTag(it, PillKind.Plain) }
                             }
                         }
                         Spacer(Modifier.width(10.dp))
@@ -215,7 +249,7 @@ fun ReportsScreen(initialFrom: String? = null, initialTo: String? = null) {
                     }, kind = BtnKind.Danger)
                 } else Btn("Сторнирай", { confirm = true }, kind = BtnKind.Ghost, icon = "undo")
             }) else null) {
-                T(listOfNotNull(fmtDate(o.str("closed_at")), fmtTime(o.str("closed_at")), o.s2("user_name"), o.s2("table_name"), if (o.str("payment") == "card") "карта" else "в брой", if (o.str("status") == "void") "СТОРНИРАНА" else null).joinToString(" · "), Type.sub, C.mute)
+                T(listOfNotNull(fmtDate(o.str("closed_at")), fmtTime(o.str("closed_at")), o.s2("user_name"), KINDS.toMap()[o.str("kind")], o.s2("table_name"), if (o.str("payment") == "card") "карта" else "в брой", if (o.str("status") == "void") "СТОРНИРАНА" else null).joinToString(" · "), Type.sub, C.mute)
                 Column {
                     lines.forEach { l ->
                         Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -270,4 +304,12 @@ fun Bars(data: List<Pair<String, Double>>) {
             }
         }
     }
+}
+
+val KIND_ICON = mapOf("here" to "table", "takeaway" to "pos", "delivery" to "send")
+
+/** Етикет с вида на продажбата: на място, за вкъщи, доставка. */
+@Composable
+fun KindTag(kind: String) {
+    PillTag(KINDS.toMap()[kind] ?: "На място", when (kind) { "takeaway" -> PillKind.Acc; "delivery" -> PillKind.Warn; else -> PillKind.Plain })
 }
