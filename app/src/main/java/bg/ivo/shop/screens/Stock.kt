@@ -249,7 +249,7 @@ private fun DocEditor(open: DocOpen, stock: List<DbRow>, onClose: () -> Unit) {
                     }
                 }
             }
-            if (!ro) Btn("Добави артикул: сканирайте баркод или търсете", { picking = true }, Modifier.fillMaxWidth().padding(bottom = 12.dp), icon = "search")
+            if (!ro) Btn("Добави артикул", { picking = true }, Modifier.fillMaxWidth().padding(bottom = 12.dp), icon = "search")
             if (lines.isEmpty()) Card(Modifier.fillMaxWidth()) { Empty("barcode", "Няма редове", "Сканирайте баркод или потърсете артикул по име.") }
             else Column(Modifier.clip(R12).background(C.card).border(1.dp, C.line, R12)) {
                 lines.forEachIndexed { i, l ->
