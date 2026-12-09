@@ -147,11 +147,16 @@ fun ReportsScreen(initialFrom: String? = null, initialTo: String? = null) {
                 if (r.top.isEmpty()) T("Няма продажби за периода.", Type.body, C.mute)
                 r.top.forEachIndexed { i, t ->
                     Column(Modifier.padding(bottom = 11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            T("${i + 1}.", Type.num.copy(fontSize = Type.sub.fontSize), C.mute)
-                            Spacer(Modifier.width(6.dp))
-                            T("${t.str("name")} ", Type.body.copy(fontSize = Type.body.fontSize * 0.965f), C.ink, Modifier.weight(1f, fill = false), maxLines = 1)
-                            T("× ${qtyStr(t.d("qty"))}", Type.body.copy(fontSize = Type.body.fontSize * 0.965f), C.mute, Modifier.weight(1f))
+                        Row(verticalAlignment = Alignment.Top) {
+                            androidx.compose.material3.Text(
+                                androidx.compose.ui.text.buildAnnotatedString {
+                                    withStyle(androidx.compose.ui.text.SpanStyle(color = C.mute, fontFamily = bg.ivo.shop.ui.Mono)) { append("${i + 1}. ") }
+                                    append(t.str("name"))
+                                    withStyle(androidx.compose.ui.text.SpanStyle(color = C.mute)) { append(" × ${qtyStr(t.d("qty"))}") }
+                                },
+                                style = Type.body.copy(fontSize = Type.body.fontSize * 0.965f, color = C.ink), modifier = Modifier.weight(1f),
+                            )
+                            Spacer(Modifier.width(10.dp))
                             T(eur(t.d("total")), Type.num.copy(fontSize = Type.body.fontSize * 0.965f))
                         }
                         Meter((t.d("total") / r.top[0].d("total").coerceAtLeast(0.01)).toFloat())
@@ -165,11 +170,18 @@ fun ReportsScreen(initialFrom: String? = null, initialTo: String? = null) {
                     if (i > 0) Divider()
                     val void = o.str("status") == "void"
                     Row(Modifier.fillMaxWidth().alpha(if (void) 0.5f else 1f).pressable({ view = o; confirm = false }, scaleTo = 0.99f).padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        T(o.str("number"), Type.numB, C.ink, Modifier.width(92.dp), maxLines = 1)
-                        Column(Modifier.weight(1f)) {
-                            T((if (single) "" else fmtDate(o.str("closed_at")).removeSuffix(" г.") + " ") + fmtTime(o.str("closed_at")) + " · " + o.str("user_name"), Type.sub, C.mute, maxLines = 1)
-                            if (void) PillTag("сторно", PillKind.Bad) else T(if (o.str("payment") == "card") "Карта" else "В брой", Type.body)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                T("№ ${o.str("number")}", Type.numB, maxLines = 1)
+                                Spacer(Modifier.width(8.dp))
+                                T((if (single) "" else fmtDate(o.str("closed_at")).removeSuffix(" г.").substringBeforeLast('.') + " · ") + fmtTime(o.str("closed_at")), Type.num.copy(fontSize = Type.sub.fontSize, fontWeight = FontWeight(400)), C.mute, maxLines = 1)
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                T(o.str("user_name") + " · ", Type.sub, C.mute, Modifier.weight(1f, fill = false), maxLines = 1)
+                                if (void) PillTag("сторно", PillKind.Bad) else T(if (o.str("payment") == "card") "Карта" else "В брой", Type.sub, C.ink)
+                            }
                         }
+                        Spacer(Modifier.width(10.dp))
                         T(eur(o.d("total")), Type.num)
                     }
                 }

@@ -192,7 +192,7 @@ fun ProductEditor(prefill: JSONObject = JSONObject(), onClose: () -> Unit, onSav
     var unit by remember { mutableStateOf(pv("unit", "бр.")) }
     var barcode by remember { mutableStateOf(pv("barcode")) }
     var code by remember { mutableStateOf(pv("code")) }
-    var price by remember { mutableStateOf(item?.let { dec(it.d("price")).replace('.', ',') } ?: "0") }
+    var price by remember { mutableStateOf(item?.let { money(it.d("price")).replace("\u00A0", "") } ?: "0,00") }
     var vat by remember { mutableStateOf(pv("vat_group", "Б")) }
     var min by remember { mutableStateOf(item?.let { dec(it.d("min_stock")) } ?: "0") }
     var sellable by remember { mutableStateOf(item?.let { it.i("sellable") == 1L } ?: true) }
@@ -262,7 +262,12 @@ fun ProductEditor(prefill: JSONObject = JSONObject(), onClose: () -> Unit, onSav
                     if (image != null) Btn("Махни снимката", { image = null }, kind = BtnKind.Ghost, small = true)
                 }
             }
-            Field("Вид", hint = TYPE_HINT[type]) { Seg(TYPE.toList(), type, { type = it }) }
+            Field("Вид", hint = TYPE_HINT[type]) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Seg(TYPE.toList().take(2), type, { type = it })
+                    Seg(TYPE.toList().drop(2), type, { type = it })
+                }
+            }
             Field("Категория") { Select(cat, listOf("" to "Без категория") + cats.map { it.str("id") to it.str("name") }, { cat = it }, Modifier.fillMaxWidth()) }
             Field("Мярка") { Select(unit, (listOf(unit) + UNITS).distinct().map { it to it }, { unit = it }, Modifier.fillMaxWidth()) }
             Field("Баркод") {

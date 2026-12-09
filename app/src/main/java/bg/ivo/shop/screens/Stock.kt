@@ -308,7 +308,7 @@ fun DateField(value: String, onChange: (String) -> Unit, modifier: Modifier = Mo
             .pressable({ open = true }, enabled, 0.99f).padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        T(fmtDate(value), Type.num.copy(fontSize = Type.body.fontSize), if (enabled) C.ink else C.mute, Modifier.weight(1f), maxLines = 1)
+        T(fmtDate(value).removeSuffix(" г."), Type.num.copy(fontSize = Type.body.fontSize), if (enabled) C.ink else C.mute, Modifier.weight(1f), maxLines = 1)
         bg.ivo.shop.ui.Icon("calendar", C.mute, 18.dp)
     }
     if (open) {

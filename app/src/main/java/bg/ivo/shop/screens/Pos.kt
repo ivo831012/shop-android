@@ -347,7 +347,7 @@ fun PosScreen(initialOrder: Order? = null, initialSheet: Boolean = false, initia
 
 /** Полето за баркод/търсене: иконката отваря камерата, Enter от скенер маркира. */
 @Composable
-fun ScanField(value: String, onChange: (String) -> Unit, onEnter: () -> Unit, onCamera: () -> Unit, modifier: Modifier = Modifier, placeholder: String = "Сканирайте баркод или търсете по име") {
+fun ScanField(value: String, onChange: (String) -> Unit, onEnter: () -> Unit, onCamera: () -> Unit, modifier: Modifier = Modifier, placeholder: String = "Баркод или име") {
     var focused by remember { mutableStateOf(false) }
     Row(
         modifier.height(46.dp).clip(R8).background(if (focused) C.card else C.panel).border(1.dp, if (focused) C.acc else Color.Transparent, R8).padding(start = 4.dp, end = 4.dp),
