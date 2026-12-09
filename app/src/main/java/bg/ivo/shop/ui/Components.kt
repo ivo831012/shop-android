@@ -242,7 +242,7 @@ fun Input(
     ) {
         if (leading != null) { Icon(leading, C.mute, 18.dp); Spacer(Modifier.width(10.dp)) }
         Box(Modifier.weight(1f).padding(vertical = 10.dp), contentAlignment = if (numeric) Alignment.CenterEnd else Alignment.CenterStart) {
-            if (value.isEmpty() && placeholder.isNotEmpty()) T(placeholder, style.copy(color = C.faint), Modifier.fillMaxWidth(), maxLines = 1, align = if (numeric) TextAlign.End else TextAlign.Start)
+            if (value.isEmpty() && placeholder.isNotEmpty()) T(placeholder, style, C.faint, Modifier.fillMaxWidth(), maxLines = 1, align = if (numeric) TextAlign.End else TextAlign.Start)
             BasicTextField(
                 value, onChange, enabled = enabled, singleLine = singleLine, textStyle = style, cursorBrush = SolidColor(C.acc),
                 keyboardOptions = KeyboardOptions(keyboardType = keyboard),
